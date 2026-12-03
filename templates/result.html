@@ -1,5 +1,4 @@
-
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
@@ -13,7 +12,7 @@
             <h1>Comparison Result</h1>
             <p><a href="{{ url_for('index') }}">Upload another pair</a></p>
         </header>
-
+        <!-- Input Files -->
         <section class="card">
             <h2>Input files</h2>
             <ul class="file-list">
@@ -21,7 +20,7 @@
                 <li><strong>File 2:</strong> {{ file2_name }}</li>
             </ul>
         </section>
-
+        <!-- Similarity Score -->
         <section class="card score-card">
             <h2>Similarity score</h2>
             <p class="score">{{ "%.4f"|format(similarity_score) }}</p>
@@ -32,7 +31,7 @@
                 They are not scientifically validated.
             </p>
         </section>
-
+        <!-- Warnings -->
         {% if warnings %}
         <section class="card alert">
             <h2>Warnings</h2>
@@ -41,15 +40,15 @@
             {% endfor %}
         </section>
         {% endif %}
-
+        <!-- Processed Patch Previews -->
         <section class="card">
             <h2>Processed patch previews</h2>
             <div class="preview-grid">
-
                 <figure>
                     <figcaption>Input A</figcaption>
-                    <img src="data:image/png;base64,{{ preview1 }}" alt="Processed preview for file 1">
-
+                    <img
+                        src="data:image/png;base64,{{ preview1 }}"
+                        alt="Processed preview for file 1">
                     <dl>
                         <div>
                             <dt>Original dimensions</dt>
@@ -85,11 +84,11 @@
                         </div>
                     </dl>
                 </figure>
-
                 <figure>
                     <figcaption>Input B</figcaption>
-                    <img src="data:image/png;base64,{{ preview2 }}" alt="Processed preview for file 2">
-
+                    <img
+                        src="data:image/png;base64,{{ preview2 }}"
+                        alt="Processed preview for file 2">
                     <dl>
                         <div>
                             <dt>Original dimensions</dt>
@@ -125,62 +124,127 @@
                         </div>
                     </dl>
                 </figure>
-
             </div>
         </section>
+        <!-- Interactive SWE Pixel Inspector -->
+        <section class="card" id="pixel-inspector">
+            <h2>Interactive SWE Pixel Inspector</h2>
+            <p>
+                Click a pixel in either raster to compare its original SWE values.
+            </p>
+            <div class="preview-grid">
+                <figure>
+                    <figcaption>Input A</figcaption>
+                    <canvas
+                        id="inspector-canvas-a"
+                        width="720"
+                        height="720"
+                        aria-label="Interactive pixel grid for Input A">
+                    </canvas>
+                </figure>
+                <figure>
+                    <figcaption>Input B</figcaption>
+                    <canvas
+                        id="inspector-canvas-b"
+                        width="720"
+                        height="720"
+                        aria-label="Interactive pixel grid for Input B">
+                    </canvas>
+                </figure>
+                <figure>
+                    <figcaption>SWE Difference (B âˆ’ A)</figcaption>
+                    <canvas
+                        id="inspector-canvas-diff"
+                        width="720"
+                        height="720"
+                        aria-label="SWE difference between Input A and Input B">
+                    </canvas>
+                </figure>
 
+            </div>
+
+<div class="difference-legend">
+                    <h3>Difference Legend (B âˆ’ A)</h3>
+                    <div class="difference-legend-items">
+                        <span>
+                            <span class="legend-color difference-decreased"></span>
+                            SWE Decreased
+                        </span>
+                        <span>
+                            <span class="legend-color difference-unchanged"></span>
+                            No Change
+                        </span>
+                        <span>
+                            <span class="legend-color difference-increased"></span>
+                            SWE Increased
+                        </span>
+                        <span>
+                            <span class="legend-color difference-missing"></span>
+                            Missing / NoData
+                        </span>
+                    </div>
+                </div>
+
+            <div class="pixel-legend">
+                <h3>Pixel Value Legend</h3>
+                <div class="legend-gradient"></div>
+                <div class="legend-labels">
+                    <span id="legend-min">Minimum: --</span>
+                    <span id="legend-mid">Middle: --</span>
+                    <span id="legend-max">Maximum: --</span>
+                </div>
+                <p>
+                    <span class="missing-color"></span>
+                    Grey = Missing / NoData
+                </p>
+            </div>
+            <div id="pixel-readout" aria-live="polite">
+                <p>Select a pixel to see its SWE values and difference.</p>
+            </div>
+        </section>
+        <!-- Original Pixel Data for JavaScript -->
+        <script id="inspection-data" type="application/json">
+            {{ {"inputA": inspection1, "inputB": inspection2}|tojson }}
+        </script>
+        <!-- Preprocessing Details -->
         <section class="card">
             <h2>Preprocessing details</h2>
             <div class="details-grid">
-
                 <div>
                     <h3>File A</h3>
                     <ul>
                         <li><strong>Original:</strong> {{ meta1.original_dimensions }}</li>
                         <li><strong>Processed:</strong> {{ meta1.processed_dimensions }}</li>
                         <li><strong>Normalization:</strong> /255</li>
-
                         <li><strong>NoData (-32768):</strong> {{ meta1.nodata_pixel_count }} ({{ meta1.nodata_percentage_display }})</li>
-
                         <li><strong>Value -1 (unconfirmed):</strong> {{ meta1.special_minus_one_count }} ({{ meta1.minus_one_percentage_display }})</li>
-
                         <li><strong>Value -2 (unconfirmed):</strong> {{ meta1.special_minus_two_count }} ({{ meta1.minus_two_percentage_display }})</li>
-
                         <li><strong>Genuine zero:</strong> {{ meta1.valid_zero_pixel_count }} ({{ meta1.valid_zero_percentage_display }})</li>
-
                         <li><strong>Positive SWE:</strong> {{ meta1.positive_pixel_count }} ({{ meta1.positive_percentage_display }})</li>
-
                         <li><strong>NaN replaced:</strong> {{ meta1.nan_count }}</li>
                         <li><strong>Infinity replaced:</strong> {{ meta1.inf_count }}</li>
                         <li><strong>Resized:</strong> {{ "Yes" if meta1.resized else "No" }}</li>
                     </ul>
                 </div>
-
                 <div>
                     <h3>File B</h3>
                     <ul>
                         <li><strong>Original:</strong> {{ meta2.original_dimensions }}</li>
                         <li><strong>Processed:</strong> {{ meta2.processed_dimensions }}</li>
                         <li><strong>Normalization:</strong> /255</li>
-
-                        <li><strong>NoData (-32768):</strong> {{ meta2.nodata_pixel_count }} ({{ meta2.nodata_percentage_display }})</li>
-
+                    AC    <li><strong>NoData (-32768):</strong> {{ meta2.nodata_pixel_count }} ({{ meta2.nodata_percentage_display }})</li>
                         <li><strong>Value -1 (unconfirmed):</strong> {{ meta2.special_minus_one_count }} ({{ meta2.minus_one_percentage_display }})</li>
-
                         <li><strong>Value -2 (unconfirmed):</strong> {{ meta2.special_minus_two_count }} ({{ meta2.minus_two_percentage_display }})</li>
-
                         <li><strong>Genuine zero:</strong> {{ meta2.valid_zero_pixel_count }} ({{ meta2.valid_zero_percentage_display }})</li>
-
                         <li><strong>Positive SWE:</strong> {{ meta2.positive_pixel_count }} ({{ meta2.positive_percentage_display }})</li>
-
                         <li><strong>NaN replaced:</strong> {{ meta2.nan_count }}</li>
                         <li><strong>Infinity replaced:</strong> {{ meta2.inf_count }}</li>
                         <li><strong>Resized:</strong> {{ "Yes" if meta2.resized else "No" }}</li>
                     </ul>
                 </div>
-
             </div>
         </section>
     </main>
+    <script src="{{ url_for('static', filename='pixel_inspector.js') }}"></script>
 </body>
 </html>

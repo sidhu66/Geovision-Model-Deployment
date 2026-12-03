@@ -106,6 +106,9 @@ def preprocess_tiff(path: str | Path) -> tuple[np.ndarray, dict[str, Any]]:
 
         array = np.asarray(array, dtype=np.float32)
 
+        # Preserve original SWE values for the pixel inspector.
+        inspection_array = array.copy()
+
         if array.ndim != 2:
             raise InvalidTiffError(
                 f"Expected a single-band 2D raster, got shape "
@@ -124,6 +127,10 @@ def preprocess_tiff(path: str | Path) -> tuple[np.ndarray, dict[str, Any]]:
             nodata_mask |= array == np.float32(gdal_nodata)
 
         nodata_pixel_count = int(np.sum(nodata_mask))
+
+        # Mark NoData pixels as missing in the inspection copy.
+        inspection_array[nodata_mask] = np.nan
+        inspection_array[~np.isfinite(inspection_array)] = np.nan
 
         # Count special values separately.
         special_minus_one_count = int(np.sum(array == -1.0))
@@ -173,6 +180,12 @@ def preprocess_tiff(path: str | Path) -> tuple[np.ndarray, dict[str, Any]]:
                 interpolation=cv2.INTER_NEAREST,
             )
 
+            inspection_array = cv2.resize(
+            inspection_array,
+            (PATCH_WIDTH, PATCH_HEIGHT),
+            interpolation=cv2.INTER_NEAREST,
+            )
+
         array = array[..., np.newaxis]
 
         normalized = (array / 255.0).astype(
@@ -180,10 +193,20 @@ def preprocess_tiff(path: str | Path) -> tuple[np.ndarray, dict[str, Any]]:
             copy=False,
         )
 
+
+        inspection_values = [
+            [
+                float(value) if np.isfinite(value) else None
+                for value in row
+            ]
+            for row in inspection_array
+        ]
+
         metadata: dict[str, Any] = {
             "original_width": width,
             "original_height": height,
             "output_shape": tuple(normalized.shape),
+            "inspection_values": inspection_values,
             "original_min": original_min,
             "original_max": original_max,
             "normalized_min": float(np.min(normalized)),

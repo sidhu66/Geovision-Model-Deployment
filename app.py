@@ -155,6 +155,8 @@ def compare():
             interpretation_key=result["interpretation"],
             preview1=patch_to_base64_png(patch1),
             preview2=patch_to_base64_png(patch2),
+            inspection1=meta1["inspection_values"],
+            inspection2=meta2["inspection_values"],
             meta1=_format_metadata(meta1),
             meta2=_format_metadata(meta2),
             warnings=meta1.get("warnings", []) + meta2.get("warnings", []),
