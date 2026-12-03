@@ -138,3 +138,129 @@ figure dd {
 ul {
     padding-left: 1.1rem;
 }
+
+/* Interactive SWE Pixel Inspector */
+
+#pixel-inspector canvas {
+    display: block;
+    width: 100%;
+    max-width: 540px;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    cursor: crosshair;
+    image-rendering: pixelated;
+}
+
+#pixel-inspector figure {
+    min-width: 0;
+}
+
+#pixel-readout {
+    margin-top: 20px;
+    padding: 16px;
+    background: #f5f7fa;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+#pixel-readout p {
+    margin: 8px 0;
+}
+
+/* Pixel Inspector Legend */
+
+.pixel-legend {
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+
+.pixel-legend h3 {
+    margin-top: 0;
+}
+
+.legend-gradient {
+    height: 16px;
+    border-radius: 4px;
+    background: linear-gradient(to right, blue, #00b4b4, red);
+}
+
+.legend-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 0.85rem;
+}
+
+.missing-color {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    background: #777777;
+    border: 1px solid #555;
+    vertical-align: middle;
+    margin-right: 5px;
+}
+
+/* Difference Raster Legend */
+
+.difference-legend {
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+
+.difference-legend h3 {
+    margin-top: 0;
+    margin-bottom: 14px;
+}
+
+.difference-legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+}
+
+.difference-legend-items > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.legend-color {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 1px solid #999;
+    border-radius: 3px;
+}
+
+.difference-decreased {
+    background: #0000ff;
+}
+
+.difference-unchanged {
+    background: #ffffff;
+}
+
+.difference-increased {
+    background: #ff0000;
+}
+
+.difference-missing {
+    background: #777777;
+}
+
+/* Center the difference raster below Input A and Input B */
+#pixel-inspector .preview-grid figure:nth-child(3) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 100%;
+    max-width: 540px;
+}
